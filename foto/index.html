@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Клубничный торт, который можно покрутить</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#dfa9b6">
-<link rel="preload" href="k/000.webp" as="image">
+<link rel="preload" href="t/klubnika/000.webp" as="image">
 <style>
 @font-face{font-family:Unbounded;src:url(../fonts/unbounded-cyrillic.woff2);font-weight:800;font-display:swap}
 @font-face{font-family:Golos;src:url(../fonts/golos-cyrillic.woff2);font-weight:400 600;font-display:swap}
@@ -17,28 +17,28 @@ header p{white-space:nowrap;font-size:15px}
 <canvas id="c" tabindex="0" role="img" aria-label="Клубничный торт. Вращайте мышкой, пальцем или стрелками."></canvas>
 <header><h1>Клубника</h1><p>Демо-сайт</p></header><p id="hint">Покрутите торт</p>
 <script>
-const N=118,c=document.getElementById('c'),x=c.getContext('2d'),im=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+const T="t/klubnika/",N=120,c=document.getElementById('c'),x=c.getContext('2d'),im=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches
 let pos=0,v=0,drag=null,moved=false,last=0,drawn=-1,dirty=true
 // сначала каждый 8-й кадр, чтобы торт крутился сразу, потом остальные
 const order=[];for(const s of[8,4,2,1])for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i)
-let q=0;function load(){if(q>=order.length)return;const i=order[q++],m=new Image();m.onload=()=>{(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{im[i]=m;dirty=true;load()})};m.onerror=load;m.src='k/'+String(i).padStart(3,'0')+'.webp'}
+let q=0;function load(){if(q>=order.length)return;const i=order[q++],m=new Image();m.onload=()=>{(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{im[i]=m;dirty=true;load()})};m.onerror=load;m.src=T+String(i).padStart(3,'0')+'.webp'}
 for(let i=0;i<6;i++)load()
+const up=new Image(),dn=new Image();up.onload=dn.onload=()=>dirty=true;up.src=T+'verh.webp';dn.src=T+'niz.webp'
 function size(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;dirty=true}addEventListener('resize',size);size()
 function near(i){for(let d=0;d<N;d++){if(im[(i+d)%N])return(i+d)%N;if(im[(i-d+N)%N])return(i-d+N)%N}return-1}
 function draw(i){const W=c.width,H=c.height,m=im[i],tall=W/H<1.25
-  const s=tall?Math.min(W/700,H/560):Math.max(W/1280,H/720),w=1280*s,h=720*s,dx=W/2-643*s,dy=tall?(H-h)*.5:(H-h)/2
+  const s=tall?Math.min(W/860,H/760):Math.max(W/1280,H/720),w=1280*s,h=720*s,dx=W/2-638*s,dy=tall?(H-h)*.5:(H-h)/2
   x.imageSmoothingQuality='high'
   if(dy>0){ // фон фотографии продолжается вверх и вниз до краёв экрана
-    x.drawImage(m,0,0,1280,3,dx,0,w,dy+2);x.drawImage(m,0,717,1280,3,dx,dy+h-2,w,H-dy-h+2)
+    if(up.width)x.drawImage(up,dx,dy-500*s+1,w,500*s);if(dn.width)x.drawImage(dn,dx,dy+h-1,w,500*s)
   }
   x.drawImage(m,dx,dy,w,h)
-  if(dy>0){const g=x.createLinearGradient(0,dy+h*.93,0,Math.min(H,dy+h*1.3));g.addColorStop(0,'rgba(224,169,182,0)');g.addColorStop(1,'rgba(224,169,182,1)');x.fillStyle=g;x.fillRect(0,dy+h*.93,W,H)}
 }
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=e.clientX;v=0;moved=true;document.body.classList.add('moved')}
 c.onpointermove=e=>{if(drag===null)return;const d=(e.clientX-drag)*N/Math.min(innerWidth*1.7,1500);drag=e.clientX;pos-=DIR*d;v=v*.5-DIR*d*30}
 c.onpointerup=c.onpointercancel=()=>drag=null
 c.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){moved=true;document.body.classList.add('moved');v=-DIR*k*40;e.preventDefault()}}
-const DIR=-1
+const DIR=1
 function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000);last=t
   if(drag===null){pos+=v*dt;v*=Math.exp(-dt*2.4);if(!moved&&!calm)pos+=dt*12}else v*=Math.exp(-dt*10)
   const i=near(((Math.round(pos)%N)+N)%N);if(i>=0&&(i!==drawn||dirty)){draw(i);drawn=i;dirty=false}}
