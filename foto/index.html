@@ -10,7 +10,7 @@ body{--ink:#4d0a1b;background:#e0a9b6;color:var(--ink);transition:background .5s
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}canvas:active{cursor:grabbing}
 canvas:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
 header{position:fixed;left:max(28px,env(safe-area-inset-left));right:28px;top:max(26px,env(safe-area-inset-top));display:flex;justify-content:space-between;gap:20px;pointer-events:none}
-h1{font:800 clamp(30px,4.6vw,68px)/1 Unbounded,sans-serif;letter-spacing:-.03em}
+h1{font:800 clamp(30px,3.7vw,60px)/1 Unbounded,sans-serif;letter-spacing:-.03em}
 header p{white-space:nowrap;font-size:15px}
 #hint{position:fixed;left:0;right:0;bottom:max(30px,env(safe-area-inset-bottom));text-align:center;font-weight:500;pointer-events:none;transition:opacity .4s}.moved #hint{opacity:0}
 #hint{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px)}
@@ -45,7 +45,7 @@ pick(TORTY.find(k=>'#'+k.id===location.hash)||K)
 function size(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;dirty=true}addEventListener('resize',size);size()
 function near(i){for(let d=0;d<N;d++){if(im[(i+d)%N])return(i+d)%N;if(im[(i-d+N)%N])return(i-d+N)%N}return-1}
 function draw(i){const W=c.width,H=c.height,m=im[i],tall=W/H<1.25
-  const s=tall?Math.min(W/K.w,H/760):Math.max(W/1280,H/720),w=1280*s,h=720*s,dx=W/2-K.cx*s,dy=tall?(H-h)*.46:(H-h)/2
+  const s=tall?Math.min(W/K.w,H/760):Math.max(W/2/K.cx,W/2/(1280-K.cx),H/720),w=1280*s,h=720*s,dx=W/2-K.cx*s,dy=tall?(H-h)*.46:(H-h)/2
   x.imageSmoothingQuality='high'
   if(dy>0){ // фон фотографии продолжается вверх и вниз до краёв экрана
     if(up.width){const u=Math.max(500*s,dy+2);x.drawImage(up,dx,dy-u+1,w,u)};if(dn.width)x.drawImage(dn,dx,dy+h-1,w,Math.max(500*s,H-dy-h+2))
