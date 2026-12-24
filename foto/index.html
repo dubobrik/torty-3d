@@ -13,6 +13,7 @@ header{position:fixed;left:max(28px,env(safe-area-inset-left));right:28px;top:ma
 h1{font:800 clamp(30px,4.6vw,68px)/1 Unbounded,sans-serif;letter-spacing:-.03em}
 header p{white-space:nowrap;font-size:15px}
 #hint{position:fixed;left:0;right:0;bottom:max(30px,env(safe-area-inset-bottom));text-align:center;font-weight:500;pointer-events:none;transition:opacity .4s}.moved #hint{opacity:0}
+@media(min-aspect-ratio:5/4){#hint{left:28px;right:auto}}
 </style></head><body>
 <canvas id="c" tabindex="0" role="img" aria-label="Клубничный торт. Вращайте мышкой, пальцем или стрелками."></canvas>
 <header><h1>Клубника</h1><p>Демо-сайт</p></header><p id="hint">Покрутите торт</p>
