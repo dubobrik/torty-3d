@@ -1,37 +1,54 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Клубничный торт, который можно покрутить</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#dfa9b6">
+<title>Торты, которые можно покрутить</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#dfa9b6">
 <link rel="preload" href="t/klubnika/000.webp" as="image">
 <style>
 @font-face{font-family:Unbounded;src:url(../fonts/unbounded-cyrillic.woff2);font-weight:800;font-display:swap}
 @font-face{font-family:Golos;src:url(../fonts/golos-cyrillic.woff2);font-weight:400 600;font-display:swap}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:#e0a9b6;color:#4d0a1b;font:400 18px/1.35 Golos,system-ui,sans-serif}
+body{--ink:#4d0a1b;background:#e0a9b6;color:var(--ink);transition:background .5s;font:400 18px/1.35 Golos,system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}canvas:active{cursor:grabbing}
-canvas:focus-visible{outline:3px solid #4d0a1b;outline-offset:-6px}
+canvas:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
 header{position:fixed;left:max(28px,env(safe-area-inset-left));right:28px;top:max(26px,env(safe-area-inset-top));display:flex;justify-content:space-between;gap:20px;pointer-events:none}
 h1{font:800 clamp(30px,4.6vw,68px)/1 Unbounded,sans-serif;letter-spacing:-.03em}
 header p{white-space:nowrap;font-size:15px}
 #hint{position:fixed;left:0;right:0;bottom:max(30px,env(safe-area-inset-bottom));text-align:center;font-weight:500;pointer-events:none;transition:opacity .4s}.moved #hint{opacity:0}
-@media(min-aspect-ratio:5/4){#hint{left:28px;right:auto}}
+#hint{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px)}
+nav{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;overflow-x:auto;padding:4px 20px;scrollbar-width:none;touch-action:pan-x}nav::-webkit-scrollbar{display:none}
+nav button{flex:none;width:72px;height:72px;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:pointer;background:none;outline:3px solid transparent;outline-offset:2px;transition:outline-color .25s}
+nav img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}nav button[aria-pressed=true]{outline-color:var(--ink)}nav button:focus-visible{outline:3px dashed var(--ink)}
+nav button:first-child{margin-left:auto}nav button:last-child{margin-right:auto}
+@media(min-aspect-ratio:5/4){#hint{left:28px;right:auto;bottom:30px}nav{left:auto;right:20px;top:90px;bottom:20px;flex-direction:column;overflow:hidden auto;padding:6px;touch-action:pan-y}nav button:first-child{margin:auto 0 0}nav button:last-child{margin:0 0 auto}nav button:only-child{margin:auto 0}}
 </style></head><body>
 <canvas id="c" tabindex="0" role="img" aria-label="Клубничный торт. Вращайте мышкой, пальцем или стрелками."></canvas>
-<header><h1>Клубника</h1><p>Демо-сайт</p></header><p id="hint">Покрутите торт</p>
+<header><h1 id="name">Клубника</h1><p>Демо-сайт</p></header><p id="hint">Покрутите торт</p><nav id="nav" aria-label="Выбор торта"></nav>
 <script>
-const T="t/klubnika/",N=120,c=document.getElementById('c'),x=c.getContext('2d'),im=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+// cx = где на кадре середина торта, w = ширина подставки с полями, dir = куда крутится клип
+const TORTY=/*TORTY*/[{"id": "klubnika", "name": "Клубника", "bg": "#e0a9b6", "ink": "#4d0a1b", "cx": 638, "w": 860, "n": 120, "dir": 1}, {"id": "shokolad", "name": "Шоколад", "bg": "#c9ab86", "ink": "#2e1409", "cx": 640, "w": 800, "n": 120, "dir": -1}]/*END*/
+let K=TORTY[0],N=K.n,DIR=K.dir,im=[],up,dn,q=0,order=[]
+const c=document.getElementById('c'),x=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches
 let pos=0,v=0,drag=null,moved=false,last=0,drawn=-1,dirty=true
-// сначала каждый 8-й кадр, чтобы торт крутился сразу, потом остальные
-const order=[];for(const s of[8,4,2,1])for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i)
-let q=0;function load(){if(q>=order.length)return;const i=order[q++],m=new Image();m.onload=()=>{(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{im[i]=m;dirty=true;load()})};m.onerror=load;m.src=T+String(i).padStart(3,'0')+'.webp'}
-for(let i=0;i<6;i++)load()
-const up=new Image(),dn=new Image();up.onload=dn.onload=()=>dirty=true;up.src=T+'verh.webp';dn.src=T+'niz.webp'
+const nav=document.getElementById('nav')
+function load(k){if(k!==K||q>=order.length)return;const i=order[q++],m=new Image();m.onload=()=>{(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(k!==K)return;im[i]=m;dirty=true;load(k)})};m.onerror=()=>load(k);m.src='t/'+k.id+'/'+String(i).padStart(3,'0')+'.webp'}
+function pick(k){ // у каждого торта свои кадры; загруженные остаются в памяти браузера
+  K=k;N=k.n;DIR=k.dir;im=[];q=0;pos=0;drawn=-1;dirty=true
+  // сначала каждый 8-й кадр, чтобы торт крутился сразу, потом остальные
+  order=[];for(const s of[8,4,2,1])for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i)
+  const u=new Image(),d=new Image();up=u;dn=d;u.onload=d.onload=()=>dirty=true;u.src='t/'+k.id+'/verh.webp';d.src='t/'+k.id+'/niz.webp'
+  document.body.style.background=k.bg;document.body.style.setProperty('--ink',k.ink);document.querySelector('meta[name=theme-color]').content=k.bg
+  document.getElementById('name').textContent=k.name;c.setAttribute('aria-label','Торт «'+k.name+'». Вращайте мышкой, пальцем или стрелками.')
+  ;[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',TORTY[i]===k))
+  for(let i=0;i<6;i++)load(k)}
+for(const k of TORTY){const b=document.createElement('button');b.type='button';b.title=k.name;b.setAttribute('aria-label',k.name);b.innerHTML='<img alt="" src="t/'+k.id+'/mini.webp">';b.onclick=()=>{if(k!==K){v=0;pick(k);b.scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'})}};nav.append(b)}
+if(TORTY.length<2)nav.hidden=true
+pick(TORTY.find(k=>'#'+k.id===location.hash)||K)
 function size(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;dirty=true}addEventListener('resize',size);size()
 function near(i){for(let d=0;d<N;d++){if(im[(i+d)%N])return(i+d)%N;if(im[(i-d+N)%N])return(i-d+N)%N}return-1}
 function draw(i){const W=c.width,H=c.height,m=im[i],tall=W/H<1.25
-  const s=tall?Math.min(W/860,H/760):Math.max(W/1280,H/720),w=1280*s,h=720*s,dx=W/2-638*s,dy=tall?(H-h)*.5:(H-h)/2
+  const s=tall?Math.min(W/K.w,H/760):Math.max(W/1280,H/720),w=1280*s,h=720*s,dx=W/2-K.cx*s,dy=tall?(H-h)*.46:(H-h)/2
   x.imageSmoothingQuality='high'
   if(dy>0){ // фон фотографии продолжается вверх и вниз до краёв экрана
-    if(up.width)x.drawImage(up,dx,dy-500*s+1,w,500*s);if(dn.width)x.drawImage(dn,dx,dy+h-1,w,500*s)
+    if(up.width){const u=Math.max(500*s,dy+2);x.drawImage(up,dx,dy-u+1,w,u)};if(dn.width)x.drawImage(dn,dx,dy+h-1,w,Math.max(500*s,H-dy-h+2))
   }
   x.drawImage(m,dx,dy,w,h)
 }
@@ -39,7 +56,6 @@ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=e.clientX;v=0;moved=tr
 c.onpointermove=e=>{if(drag===null)return;const d=(e.clientX-drag)*N/Math.min(innerWidth*1.7,1500);drag=e.clientX;pos-=DIR*d;v=v*.5-DIR*d*30}
 c.onpointerup=c.onpointercancel=()=>drag=null
 c.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){moved=true;document.body.classList.add('moved');v=-DIR*k*40;e.preventDefault()}}
-const DIR=1
 function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000);last=t
   if(drag===null){pos+=v*dt;v*=Math.exp(-dt*2.4);if(!moved&&!calm)pos+=dt*12}else v*=Math.exp(-dt*10)
   const i=near(((Math.round(pos)%N)+N)%N);if(i>=0&&(i!==drawn||dirty)){draw(i);drawn=i;dirty=false}}
