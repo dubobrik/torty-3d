@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Торты на заказ, которые можно покрутить</title>
+<meta name="description" content="Покрутите торт, отрежьте кусочек и впишите имя: оно появится на креме.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4a6ad">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23c3122f' d='M4 14h24v13H4z'/><path fill='%23fff1e0' d='M4 14q12-9 24 0v4q-3 4-6 0t-6 0-6 0-6 0z'/></svg>">
+<link rel="preload" href="./fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Unbounded;src:url(./fonts/unbounded-cyrillic.woff2);font-weight:800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;src:url(./fonts/golos-cyrillic.woff2);font-weight:400 600;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;src:url(./fonts/golos-latin.woff2);font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Marck Script";src:url(./fonts/marck-cyrillic.woff2);font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Marck Script";src:url(./fonts/marck-latin.woff2);font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#f4a6ad;--ink:#5b0a1b;--tone:#fbd3d3}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.4 Golos,system-ui,sans-serif;transition:background-color .7s,color .5s;-webkit-tap-highlight-color:transparent}
+#word{position:fixed;inset:auto 0;top:47%;transform:translateY(-62%);text-align:center;font:800 12vw/1 Unbounded,sans-serif;letter-spacing:-.03em;color:var(--tone);text-transform:uppercase;transition:color .7s;user-select:none;white-space:nowrap}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;opacity:0;transition:opacity .5s;outline:0}
+.ready #c{opacity:1}.grab #c{cursor:grabbing}
+header,.info,.bar{position:fixed;left:max(28px,env(safe-area-inset-left));right:max(28px,env(safe-area-inset-right));pointer-events:none}
+header>*,.info>*,.bar>*{pointer-events:auto}
+header{top:max(24px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+h1{font:600 20px/1.2 Golos,sans-serif;max-width:14em;text-wrap:balance}
+header p{white-space:nowrap;font-size:15px;pointer-events:none}
+.info{bottom:128px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#line{max-width:15em;font-size:19px;line-height:1.3;pointer-events:none}
+#layers{list-style:none;padding:0;font-weight:500;font-size:17px;pointer-events:none}
+#layers li{opacity:0;transform:translateX(16px);transition:opacity .3s,transform .4s;padding:7px 0;border-top:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);min-width:210px}
+.cut #layers li{opacity:1;transform:none}
+.cut #layers li:nth-child(2){transition-delay:.12s}.cut #layers li:nth-child(3){transition-delay:.2s}.cut #layers li:nth-child(4){transition-delay:.28s}.cut #layers li:nth-child(5){transition-delay:.36s}
+.bar{bottom:max(28px,env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between}
+#tabs,.act{display:flex;gap:6px;align-items:center}
+button,input{font:inherit;color:inherit;border:0;border-radius:14px;height:52px}
+button{cursor:pointer;background:none;padding:0 16px;font-weight:500;white-space:nowrap;transition:background-color .2s,color .2s,transform .1s}
+button:active{transform:scale(.97)}
+:is(button,input,#c):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#c:focus-visible{outline-offset:-6px}
+#tabs button{padding:0 14px;text-underline-offset:7px;text-decoration-thickness:3px}
+#tabs button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+#tabs [aria-pressed=true]{text-decoration-line:underline}
+#cut,#name{background:var(--tone)}
+#cut{min-width:172px}
+#name{width:230px;padding:0 16px;font-size:17px;transition:background-color .7s}
+#name::placeholder,#o-n::placeholder{color:inherit;opacity:.75}
+.go{background:var(--ink);color:var(--bg);padding:0 24px}
+dialog{margin:auto;border:0;border-radius:22px;padding:28px;width:min(420px,calc(100vw - 32px));background:#fffaf5;color:#2c1210}
+dialog::backdrop{background:rgb(30 8 8/.45)}
+dialog h2{font:800 24px/1.15 Unbounded,sans-serif;margin-bottom:16px}
+dialog p{margin-bottom:6px}dialog label{display:block;margin-top:14px;font-weight:500}
+dialog input{display:block;width:100%;margin-top:6px;padding:0 14px;background:#f3e6dc}
+dialog .row{display:flex;gap:8px;margin-top:20px}dialog .go{background:#a80d22;color:#fff;flex:1;padding:0 12px}
+dialog small{display:block;margin-top:14px;font-size:14px;line-height:1.4;color:#6b4a45}#o-ok{margin-top:12px;font-weight:500;white-space:pre-line}
+.nogl #line::after{content:" Для 3D включите WebGL в браузере."}
+@media(max-width:1080px){.info{bottom:196px}.bar{flex-direction:column;align-items:stretch}.act{justify-content:stretch}.act #name{flex:1;min-width:0}#tabs{justify-content:center}}
+@media(max-width:640px),(max-aspect-ratio:8/10){
+header,.info,.bar{left:16px;right:16px}header{top:max(16px,env(safe-area-inset-top))}h1{font-size:18px}
+#word{top:22%;transform:none}#line{display:none}
+.info{top:max(74px,10.5%);bottom:auto;display:block}#layers{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;font-size:15px}#layers li{min-width:0;border:0;padding:2px 0;transform:none}
+.bar{bottom:max(14px,env(safe-area-inset-bottom));gap:8px}#tabs{justify-content:space-between;gap:0}#tabs button{padding:0 6px;font-size:16px;height:46px}
+.act{flex-wrap:wrap;gap:8px}.act #name{flex:1 0 100%}.act button{flex:1;padding:0 8px;min-width:0!important}
+}
+@media(max-height:560px){.info{bottom:92px}#line{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+  <script type="module" crossorigin src="./assets/index-B2UkcK3X.js"></script>
+</head>
+<body>
+<div id="word" aria-hidden="true" style="--n:8">Клубника</div>
+<canvas id="c" tabindex="0" role="img" aria-label="Торт в 3D. Вращайте мышкой, пальцем или стрелками."></canvas>
+<header><h1>Торт, который можно покрутить до заказа</h1><p>Демо-сайт</p></header>
+<div class="info"><p id="line" aria-live="polite">Сливочный крем, живая клубника и голубика.</p><ul id="layers" aria-label="Слои сверху вниз"></ul></div>
+<div class="bar">
+<nav id="tabs" aria-label="Выбор торта"></nav>
+<div class="act"><input id="name" maxlength="18" autocomplete="off" aria-label="Надпись на торте" placeholder="Напишите имя"><button id="cut" type="button" aria-pressed="false">Отрезать кусочек</button><button id="open" type="button" class="go">Заказать</button></div>
+</div>
+<dialog id="order" aria-labelledby="o-h"><h2 id="o-h">Ваш торт</h2><p>Вкус: <b id="o-cake"></b></p><p>Надпись: <b id="o-text"></b></p>
+<label>Сколько гостей<input id="o-n" type="number" inputmode="numeric" min="1" max="200" value="10"></label><label>К какой дате<input id="o-date" type="date"></label>
+<div class="row"><button id="send" type="button" class="go">Скопировать заявку</button><button id="close" type="button">Закрыть</button></div><p id="o-ok" role="status"></p><small>Это демо-сайт: заявка никуда не отправляется, текст копируется на ваше устройство.</small></dialog>
+</body>
+</html>
