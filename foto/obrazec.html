@@ -28,15 +28,17 @@ const mod=(v,n)=>((v%n)+n)%n,clamp=(v,p,q)=>Math.min(q,Math.max(p,v)),ss=(p,q,v)
 function img(src,ok){const m=new Image();m.onload=()=>(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{ok(m);dirty=true});m.src=src}
 const nm=i=>String(i).padStart(3,'0')+'.webp',Q=[];for(const s of[8,4,2,1]){for(let i=0;i<N;i+=s)Q.push(['r',i]);for(let i=0;i<M;i+=s)Q.push(['v',i])}Q.splice(3,0,['v',M-1])
 const seen={},list=Q.filter(([k,i])=>!seen[k+i]&&(seen[k+i]=1));let q=0
-function load(){if(q>=list.length)return;const[k,i]=list[q++],m=new Image();m.onload=()=>(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{small[k][i]=m;dirty=true;load()});m.onerror=load;m.src=P+'s/'+k+'/'+nm(i)}
+function load(){if(q>=list.length){for(const f in F)fimg(f);return}const[k,i]=list[q++],m=new Image();m.onload=()=>(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>{small[k][i]=m;dirty=true;load()});m.onerror=load;m.src=P+'s/'+k+'/'+nm(i)}
 for(let i=0;i<6;i++)load()
 function near(A,i,n,wrap){for(let d=0;d<n;d++){for(const j of[i+d,i-d]){const t=wrap?mod(j,n):j;if(A[t])return t}}return-1}
-function setFon(f){fon=f;const o=F[f];document.body.style.cssText=`--ink:${o.ink};--b:${o.b};background:${o.bg}`;document.querySelector('meta[name=theme-color]').content=o.bg;for(const s of['','-verh'])if(!bgi[f+s])img('fon/'+f+s+'.webp',m=>bgi[f+s]=m);[...$('fony').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));dirty=true}
+// у телефона свои, высокие фоны
+const tel=()=>innerWidth<innerHeight?'-tel':'',fimg=f=>{for(const s of['','-verh']){const k=f+s+tel();if(!bgi[k]){bgi[k]=0;img('fon/'+k+'.webp',m=>bgi[k]=m)}}}
+function setFon(f){fon=f;fimg(f);const o=F[f];document.body.style.cssText=`--ink:${o.ink};--b:${o.b};background:${o.bg}`;document.querySelector('meta[name=theme-color]').content=o.bg;[...$('fony').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));dirty=true}
 for(const f in F){const b=document.createElement('button');b.type='button';b.dataset.f=f;b.title=F[f].t;b.setAttribute('aria-label',F[f].t);b.style.backgroundImage=`url(fon/m-${f}.webp)`;b.onclick=()=>{setFon(f);history.replaceState(null,'','#'+f)};$('fony').append(b)}
 setFon(F[location.hash.slice(1)]?location.hash.slice(1):'chernyy');addEventListener('hashchange',()=>F[location.hash.slice(1)]&&setFon(location.hash.slice(1)))
-function size(){const d=Math.min(devicePixelRatio||1,2);W=c.width=innerWidth*d;H=c.height=innerHeight*d;dirty=true}addEventListener('resize',size);size()
+function size(){const d=Math.min(devicePixelRatio||1,2);W=c.width=innerWidth*d;H=c.height=innerHeight*d;dirty=true;fimg(fon)}addEventListener('resize',size);size()
 function cover(m,al){if(!m||al<=0)return;const s=Math.max(W/m.width,H/m.height);x.globalAlpha=al;x.drawImage(m,(W-m.width*s)/2,(H-m.height*s)/2,m.width*s,m.height*s);x.globalAlpha=1}
-function draw(){const up=ss(.35,.95,e);x.fillStyle=F[fon].bg;x.fillRect(0,0,W,H);cover(bgi[fon],1);cover(bgi[fon+'-verh'],up)
+function draw(){const up=ss(.35,.95,e);x.fillStyle=F[fon].bg;x.fillRect(0,0,W,H);cover(bgi[fon+tel()],1);cover(bgi[fon+'-verh'+tel()],up)
   const k=e>.001?'v':'r',n=k==='v'?M:N,i=k==='v'?Math.round(e*(M-1)):mod(Math.round(a),N),j=near(small[k],i,n,k==='r');if(j<0)return
   const m=(j===i&&big[k][i])||small[k][j],tall=W/H<1,S=tall?Math.min(W*1.04,H*.8):Math.min(H*.98,W*.8) // S = сторона квадрата, в который вписаны кадры
   const cx=W/2,top=(H-S)/2,side=tall?H*.70-S*I.foot:H*.895-S*I.foot,y=side+(top-side)*ss(0,1,e)
